@@ -49,24 +49,24 @@
     a { color: inherit; }
     button { font: inherit; }
 
-    .wrap { max-width: 1440px; margin: 0 auto; padding: 26px; }
+    .wrap { max-width: 1440px; margin: 0 auto; padding: 18px 26px 26px; }
 
     /* ---------- HEADER ---------- */
-    header { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 16px; }
-    .brand { display: flex; align-items: center; gap: 18px; flex: 0 0 auto; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 12px; }
+    .brand { display: flex; align-items: center; gap: 14px; flex: 0 0 auto; }
     .logo {
-      width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0; display: block;
+      width: 54px; height: 54px; border-radius: 50%; flex-shrink: 0; display: block;
       box-shadow: 0 12px 40px rgba(92,200,240,.35);
       transition: transform .4s cubic-bezier(.2,.9,.3,1.4);
     }
     .logo:hover { transform: rotate(-8deg) scale(1.06); }
-    .brand small { display: block; font-size: 11px; font-weight: 800; letter-spacing: 3.5px; text-transform: uppercase; color: var(--accent); }
-    .brand h1 { font-family: 'Rajdhani', sans-serif; font-size: 30px; font-weight: 700; letter-spacing: .8px; line-height: 1.05; }
-    .actions { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+    .brand small { display: block; font-size: 10px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); }
+    .brand h1 { font-family: 'Rajdhani', sans-serif; font-size: 26px; font-weight: 700; letter-spacing: .8px; line-height: 1.05; }
+    .actions { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
     .pill {
       display: inline-flex; align-items: center; gap: 7px; text-decoration: none; cursor: pointer;
-      font-size: 11.5px; font-weight: 700; color: #fff;
-      padding: 5px 11px; border-radius: 999px; border: 1px solid transparent;
+      font-size: 11px; font-weight: 700; color: #fff;
+      padding: 4px 10px; border-radius: 999px; border: 1px solid transparent;
       transition: transform .15s, filter .15s, background .15s;
     }
     .pill:hover { transform: translateY(-1px); filter: brightness(1.12); }
@@ -81,11 +81,11 @@
       position: relative; overflow: hidden;
       background: linear-gradient(160deg, rgba(255,255,255,.045), rgba(255,255,255,.012));
       border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 9px 14px; flex: 1 1 300px; min-width: 0;
+      padding: 7px 13px; flex: 1 1 300px; min-width: 0;
       transition: border-color .2s, transform .2s;
     }
     .box:hover { border-color: #33404f; }
-    .box-head { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .box-head { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); margin-bottom: 1px; }
     .live-tag { display: inline-flex; align-items: center; gap: 5px; color: #ff5a6a; }
     .live-tag::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #ff5a6a; animation: blink 1.4s infinite; }
     @keyframes blink { 50% { opacity: .25; } }
@@ -93,19 +93,19 @@
 
     .mrow {
       display: flex; align-items: center; gap: 10px; cursor: pointer;
-      padding: 5px 9px; margin: 0 -9px; border-radius: 10px; transition: background .15s;
+      padding: 3px 9px; margin: 0 -9px; border-radius: 10px; transition: background .15s;
     }
     .mrow + .mrow { margin-top: 2px; }
     .mrow:hover { background: rgba(255,255,255,.04); }
     .mrow .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex-shrink: 0; box-shadow: 0 0 10px var(--c); }
     .mrow .info { flex: 1; min-width: 0; }
-    .mrow .t { font-weight: 700; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .mrow .s { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .mrow .bar { height: 3px; border-radius: 3px; background: rgba(255,255,255,.07); margin-top: 6px; overflow: hidden; }
+    .mrow .t { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mrow .s { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mrow .bar { height: 3px; border-radius: 3px; background: rgba(255,255,255,.07); margin-top: 4px; overflow: hidden; }
     .mrow .bar i { display: block; height: 100%; background: var(--c); border-radius: 3px; transition: width 1s; }
     .mrow .r { text-align: right; flex-shrink: 0; }
-    .mrow .r small { display: block; font-size: 10px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
-    .mrow .r b { font-family: 'Rajdhani', sans-serif; font-size: 20px; line-height: 1; color: var(--c); white-space: nowrap; }
+    .mrow .r small { display: block; font-size: 9px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+    .mrow .r b { font-family: 'Rajdhani', sans-serif; font-size: 18px; line-height: 1; color: var(--c); white-space: nowrap; }
     .idle { color: #5d6878; font-weight: 600; padding: 6px 0; }
 
     /* ---------- FILTRES ---------- */
@@ -132,20 +132,20 @@
 
     /* ---------- CARTE ---------- */
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,.5); }
-    .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+    .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 9px 14px; border-bottom: 1px solid var(--border); }
     .btn {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      font-weight: 600; padding: 8px 14px; border-radius: 10px; cursor: pointer; transition: background .2s, border-color .2s;
+      font-weight: 600; padding: 6px 12px; border-radius: 9px; cursor: pointer; transition: background .2s, border-color .2s;
     }
     .btn:hover { background: var(--surface-3); border-color: #33404f; }
-    .btn.icon { width: 38px; padding: 8px 0; font-size: 16px; line-height: 1; }
+    .btn.icon { width: 34px; padding: 6px 0; font-size: 16px; line-height: 1; }
     .btn.spin svg { animation: spin .8s linear infinite; }
     .btn svg { width: 15px; height: 15px; fill: currentColor; vertical-align: -2px; }
-    .month { font-family: 'Rajdhani', sans-serif; font-size: 25px; font-weight: 700; margin-left: 6px; }
+    .month { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; margin-left: 6px; }
     .spacer { flex: 1; }
     .updated { font-size: 11px; color: #5d6878; }
     .seg { display: flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 3px; }
-    .seg button { background: none; border: none; color: var(--muted); font-weight: 600; padding: 6px 14px; border-radius: 8px; cursor: pointer; transition: color .15s, background .15s; }
+    .seg button { background: none; border: none; color: var(--muted); font-weight: 600; padding: 4px 12px; border-radius: 8px; cursor: pointer; transition: color .15s, background .15s; }
     .seg button:hover { color: var(--text); }
     .seg button.active { background: var(--accent); color: var(--accent-ink); }
 
@@ -268,7 +268,7 @@
     body.tv .tg-head b { font-size: 38px; }
 
     /* Mes missions */
-    .filters-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+    .filters-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
     .filters-row .filters { margin-bottom: 0; flex: 1; }
     .me { display: flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 3px 5px 3px 12px; transition: border-color .2s, box-shadow .2s; }
     .me:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(92,200,240,.15); }
@@ -988,7 +988,7 @@
     var h = '<div class="box-head">Mission en cours' + (live.length ? ' <span class="live-tag">LIVE</span>' : '') + clock + '</div>';
     if (!live.length) h += '<div class="idle">Aucune mission en ce moment</div>';
     live.slice(0, state.tv ? 4 : 3).forEach(function (e) {
-      if (e.allDay) h += mrow(e, '<small>Aujourd\'hui</small><b style="font-size:17px">En service</b>', 'Toute la journée' + (e.location ? ' · ' + esc(e.location) : ''), false);
+      if (e.allDay) h += mrow(e, '<small>Aujourd\'hui</small><b style="font-size:15px">En service</b>', 'Toute la journée' + (e.location ? ' · ' + esc(e.location) : ''), false);
       else h += mrow(e, '<small>Fin dans</small><b>' + flipnum('end' + state.events.indexOf(e), countdown(e.end - now)) + '</b>', fmtTime(e.start) + ' – ' + fmtTime(e.end) + (e.agents.length ? ' · 👥 ' + e.agents.length : ''), true);
     });
     if (live.length > (state.tv ? 4 : 3)) h += '<div class="idle">+ ' + (live.length - 3) + ' autre(s)</div>';
@@ -1000,7 +1000,7 @@
     var u = '<div class="box-head">Prochaine' + (next.length > 1 && !isMobile() ? 's' : '') + ' mission' + (next.length > 1 && !isMobile() ? 's' : '') + '</div>';
     if (!next.length) u += '<div class="idle">Aucune mission prévue</div>';
     next.slice(0, isMobile() ? 1 : 2).forEach(function (e, i) {
-      u += mrow(e, (i === 0 ? '<small>Dans</small>' : '') + '<b' + (i ? ' style="font-size:17px;opacity:.75"' : '') + '>' + (i === 0 ? flipnum('next', countdown(e.start - now)) : duration(e.start - now)) + '</b>',
+      u += mrow(e, (i === 0 ? '<small>Dans</small>' : '') + '<b' + (i ? ' style="font-size:15px;opacity:.75"' : '') + '>' + (i === 0 ? flipnum('next', countdown(e.start - now)) : duration(e.start - now)) + '</b>',
         dayLabel(e.start) + ' · ' + fmtTime(e.start) + ' – ' + fmtTime(e.end), false);
     });
     $('upBox').innerHTML = u;
