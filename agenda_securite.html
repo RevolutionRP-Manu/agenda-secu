@@ -183,6 +183,9 @@
     .band::before { content: ''; width: 6px; height: 6px; border-radius: 2px; background: var(--c); flex-shrink: 0; }
     .band:hover { background: color-mix(in srgb, var(--c) 22%, transparent); }
     .band.past { opacity: .45; }
+    .day:not(.today) .band { opacity: .55; background: color-mix(in srgb, var(--c) 6%, transparent); font-size: 10px; padding: 1px 6px; }
+    .day:not(.today) .band.past { opacity: .3; }
+    .day:not(.today) .band:hover { opacity: 1; }
 
     .ev {
       position: relative; display: flex; align-items: center; gap: 6px; overflow: hidden;
@@ -304,7 +307,8 @@
     .loading { padding: 60px; text-align: center; color: var(--muted); }
     .spinner { width: 28px; height: 28px; border-radius: 50%; margin: 0 auto 12px; border: 3px solid var(--border); border-top-color: var(--accent); animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    footer { text-align: center; color: #4a5462; font-size: 12px; margin-top: 18px; }
+    footer { text-align: center; margin-top: 14px; }
+    footer span { display: inline-block; font-size: 11.5px; color: #8794a6; background: rgba(6,8,12,.8); backdrop-filter: blur(6px); border: 1px solid var(--border); padding: 5px 14px; border-radius: 999px; }
     footer kbd { background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; font-family: inherit; font-size: 11px; color: var(--muted); }
 
     /* Info-bulle */
@@ -523,7 +527,7 @@
     <div id="view"></div>
   </div>
 
-  <footer>Heure de Paris · Mise à jour automatique toutes les 5 min · Raccourcis : <kbd>←</kbd> <kbd>→</kbd> naviguer · <kbd>A</kbd> aujourd'hui · <kbd>M</kbd> <kbd>S</kbd> <kbd>L</kbd> vues · <kbd>T</kbd> mode TV</footer>
+  <footer><span>Heure de Paris · Mise à jour automatique</span></footer>
 </div>
 
 <div id="tip"></div>
