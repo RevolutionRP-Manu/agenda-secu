@@ -58,7 +58,11 @@
       letter-spacing: 1px; line-height: 1.05;
     }
 
-    /* Prochaine mission */
+    /* Mission en cours / Prochaine mission */
+    .status { display: flex; gap: 12px; flex-wrap: wrap; }
+    .next.idle { cursor: default; opacity: .6; }
+    .next.idle .pulse { animation: none; background: #44444f; box-shadow: none; }
+    .next .count small { font-size: 13px; color: var(--muted); font-weight: 600; margin-right: 4px; }
     .next {
       display: flex; align-items: center; gap: 14px;
       background: linear-gradient(135deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
@@ -82,7 +86,7 @@
     .next .title { font-weight: 700; font-size: 15px; }
     .next .count {
       margin-left: auto; font-family: 'Rajdhani', sans-serif; font-size: 24px; font-weight: 700;
-      color: var(--c, var(--accent)); white-space: nowrap;
+      color: var(--c, var(--accent)); white-space: nowrap; text-align: right; line-height: 1.1;
     }
 
     /* ---------- LEGENDE / FILTRES ---------- */
@@ -238,6 +242,7 @@
     @media (max-width: 900px) {
       .wrap { padding: 16px; }
       .brand h1 { font-size: 26px; }
+      .status { width: 100%; flex-direction: column; }
       .next { min-width: 0; width: 100%; }
       .month { font-size: 20px; }
       .seg { display: none; }
@@ -255,7 +260,10 @@
         <h1>Agenda Sécurité</h1>
       </div>
     </div>
-    <div class="next" id="next" style="display:none"></div>
+    <div class="status">
+      <div class="next" id="nowBox"></div>
+      <div class="next" id="upBox"></div>
+    </div>
   </header>
 
   <div id="notice"></div>
@@ -509,26 +517,45 @@
   }
 
   // ---------- Prochaine mission ----------
-  var nextEvent = null;
+  var nowEvent = null, nextEvent = null;
+  function duration(ms) {
+    var mins = Math.max(1, Math.round(ms / 60000));
+    var dd = Math.floor(mins / 1440), hh = Math.floor((mins % 1440) / 60), mm = mins % 60;
+    return dd > 0 ? dd + ' j ' + hh + ' h' : hh > 0 ? hh + ' h ' + String(mm).padStart(2, '0') : mm + ' min';
+  }
+  function fillBox(box, e, label, right, emptyText) {
+    if (!e) {
+      box.classList.add('idle');
+      box.style.removeProperty('--c');
+      box.innerHTML = '<span class="pulse"></span><div><div class="label">' + label + '</div>' +
+        '<div class="title">' + emptyText + '</div></div>';
+      return;
+    }
+    var c = calByKey[e.cal];
+    box.classList.remove('idle');
+    box.style.setProperty('--c', c.color);
+    box.innerHTML = '<span class="pulse"></span><div><div class="label">' + label + '</div>' +
+      '<div class="title">' + c.icon + ' ' + esc(e.title) + ' · ' + fmtTime(e.start) + ' – ' + fmtTime(e.end) + '</div></div>' +
+      '<div class="count">' + right + '</div>';
+  }
   function renderNext() {
     var now = new Date();
-    nextEvent = visible().filter(function (e) { return e.end > now && !e.allDay; })[0] || null;
-    var box = $('next');
-    if (!nextEvent) { box.style.display = 'none'; return; }
-    var c = calByKey[nextEvent.cal];
-    var live = nextEvent.start <= now;
-    var txt;
-    if (live) txt = 'LIVE';
-    else {
-      var mins = Math.round((nextEvent.start - now) / 60000);
-      var dd = Math.floor(mins / 1440), hh = Math.floor((mins % 1440) / 60), mm = mins % 60;
-      txt = dd > 0 ? dd + ' j ' + hh + ' h' : hh > 0 ? hh + ' h ' + String(mm).padStart(2, '0') : mm + ' min';
+    var timed = visible().filter(function (e) { return !e.allDay; });
+    nowEvent = timed.filter(function (e) { return e.start <= now && e.end > now; })[0] || null;
+    nextEvent = timed.filter(function (e) { return e.start > now; })[0] || null;
+
+    fillBox($('nowBox'), nowEvent, 'Mission en cours',
+      nowEvent ? '● LIVE<br><small>fin dans</small>' + duration(nowEvent.end - now) : '',
+      'Aucune mission en ce moment');
+
+    var upRight = '';
+    if (nextEvent) {
+      var sameDayNext = sameDay(nextEvent.start, now);
+      upRight = '<small>dans</small>' + duration(nextEvent.start - now) +
+        (sameDayNext ? '' : '<br><small style="text-transform:capitalize">' +
+          nextEvent.start.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: TZ }) + '</small>');
     }
-    box.style.display = 'flex';
-    box.style.setProperty('--c', c.color);
-    box.innerHTML = '<span class="pulse"></span><div><div class="label">' + (live ? 'Mission en cours' : 'Prochaine mission') + '</div>' +
-      '<div class="title">' + c.icon + ' ' + esc(nextEvent.title) + ' · ' + fmtTime(nextEvent.start) + '</div></div>' +
-      '<div class="count">' + (live ? '● ' : '') + txt + '</div>';
+    fillBox($('upBox'), nextEvent, 'Prochaine mission', upRight, 'Aucune mission prévue');
   }
   setInterval(renderNext, 30000);
 
@@ -573,7 +600,8 @@
     if (evEl) { closeModal(); openEvent(state.events[+evEl.dataset.idx]); return; }
     var more = t.closest('.more');
     if (more) { openDay(new Date(more.dataset.day)); return; }
-    if (t.closest('#next') && nextEvent) { openEvent(nextEvent); return; }
+    if (t.closest('#nowBox') && nowEvent) { openEvent(nowEvent); return; }
+    if (t.closest('#upBox') && nextEvent) { openEvent(nextEvent); return; }
     if (t.hasAttribute('data-close') || t.id === 'modal') { closeModal(); return; }
     var seg = t.closest('.seg button');
     if (seg) { state.view = seg.dataset.view; render(); }
