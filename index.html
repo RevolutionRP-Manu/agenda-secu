@@ -317,6 +317,10 @@
     .day.today.period { box-shadow: inset 0 0 0 2px rgba(92,200,240,.6), inset 0 4px 0 rgba(232,181,74,.75); }
     .band.pband { opacity: 1 !important; font-size: 10.5px !important; padding: 2px 6px !important; color: #ffe3a3; background: linear-gradient(90deg, rgba(232,181,74,.28), rgba(232,181,74,.08)) !important; box-shadow: inset 0 0 0 1px rgba(232,181,74,.55); }
     .band.pband::before { display: none; }
+    .ev.tent, .wev.tent, .tg-ev.tent { opacity: .7; background: rgba(255,255,255,.025) !important; box-shadow: none !important; border: 1px dashed color-mix(in srgb, var(--c) 65%, transparent) !important; outline: none; }
+    .ev.tent::before, .wev.tent::before, .tg-ev.tent::before { opacity: .35; }
+    .ev.tent:hover, .wev.tent:hover, .tg-ev.tent:hover { opacity: .9; }
+    .day:not(.today) .ev.tent.past { opacity: .25; }
     .band.pband.past { opacity: .45 !important; }
     .evb-lab .live-tag { color: #4ade80; } .evb-lab .live-tag::before { background: #4ade80; }
 
@@ -886,8 +890,10 @@
   function toEvent(cal, it) {
     var allDay = !it.start.dateTime;
     var d = parseDesc(it.description);
+    var raw = String(it.summary || ''), TENT = /\s*[(\[]?\s*[àa]\s+confirmer\s*[)\]]?\s*/i;
+    var tent = TENT.test(raw);
     return {
-      cal: cal.key, title: prettyTitle(it.summary),
+      cal: cal.key, title: prettyTitle(tent ? raw.replace(TENT, ' ').trim() || cal.name : raw) + (tent ? ' ?' : ''), tentative: tent,
       start: allDay ? new Date(it.start.date + 'T00:00:00') : new Date(it.start.dateTime),
       end: allDay ? new Date(it.end.date + 'T00:00:00') : new Date(it.end.dateTime),
       allDay: allDay, location: it.location || '', description: d.text, agents: d.agents, poster: d.poster
@@ -907,6 +913,7 @@
     for (var d = new Date(start); d < end; d = addDays(d, 1)) {
       var w = d.getDay(), iso = function (h, m) { return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m).toISOString(); };
       if (w === 1 || w === 5 || w === 6) out.push(toEvent(cal('unicorn'), { summary: 'UNICORN', start: { dateTime: iso(21, 0) }, end: { dateTime: iso(23, 0) }, location: 'Vanilla Unicorn', description: 'Agents : Manu, Domi, Kenzo\nTenue noire obligatoire.' }));
+      if (w === 0 || w === 6) out.push(toEvent(cal('bahamas'), { summary: 'BAHAMAS (À CONFIRMER)', start: { dateTime: iso(21, 30) }, end: { dateTime: iso(23, 30) }, location: 'Bahama Mamas', description: 'Créneau possible le samedi OU le dimanche — confirmé au dernier moment.' }));
       if (w === 3) out.push(toEvent(cal('alamo'), { summary: 'ALAMO', start: { dateTime: iso(20, 0) }, end: { dateTime: iso(22, 0) }, location: 'Alamo Sea', description: 'Patrouille.' }));
       var ds = d.toISOString().slice(0, 10), de = addDays(d, 1).toISOString().slice(0, 10);
       out.push(toEvent(cal('ems'), { summary: 'SECU EMS', start: { date: ds }, end: { date: de } }));
@@ -1008,6 +1015,7 @@
 
   function cls(e) {
     var now = new Date();
+    if (e.tentative) return (e.end <= now ? ' past' : '') + ' tent';
     if (e.end <= now) return ' past';
     if (e.start <= now && !e.allDay) return ' live';
     return '';
@@ -1192,9 +1200,9 @@
   }
   function renderStatus() {
     var now = new Date(), evs = visible();
-    var live = evs.filter(function (e) { return e.start <= now && e.end > now && !isPeriod(e); })
+    var live = evs.filter(function (e) { return e.start <= now && e.end > now && !isPeriod(e) && !e.tentative; })
                   .sort(function (a, b) { return (a.allDay - b.allDay) || (a.end - b.end); });
-    var next = evs.filter(function (e) { return !e.allDay && e.start > now; });
+    var next = evs.filter(function (e) { return !e.allDay && !e.tentative && e.start > now; });
     var clock = '<span class="clock">' + fmtTime(now) + '</span>';
 
     var h = '<div class="box-head">Mission en cours' + (live.length ? ' <span class="live-tag">LIVE</span>' : '') + clock + '</div>';
