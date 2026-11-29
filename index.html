@@ -986,11 +986,12 @@
   }
 
   function renderFilters() {
-    var r = state.view === 'week' ? viewRange() : { start: startOfMonth(state.cursor), end: new Date(state.cursor.getFullYear(), state.cursor.getMonth() + 1, 1) };
+    var r = viewRange(), now = new Date();   // tout ce qui est affiché à l'écran (jours des mois voisins compris)
     $('filters').innerHTML = CALENDARS.map(function (c) {
       var n = state.events.filter(function (e) { return e.cal === c.key && e.start < r.end && e.end > r.start; }).length;
+      var upcoming = state.events.some(function (e) { return e.cal === c.key && e.end > now; });
       var off = state.hidden.indexOf(c.key) !== -1;
-      return '<button class="chip ' + (off ? 'off' : n === 0 ? 'zero' : 'on') + '" data-cal="' + c.key + '" style="--c:' + c.color + '" title="Cliquer pour afficher / masquer">' +
+      return '<button class="chip ' + (off ? 'off' : (n === 0 && !upcoming) ? 'zero' : 'on') + '" data-cal="' + c.key + '" style="--c:' + c.color + '" title="' + n + ' mission(s) affichée(s) · cliquer pour afficher / masquer">' +
         '<span class="ico">' + ico(c) + '</span>' + esc(c.name) + '<span class="n">' + n + '</span></button>';
     }).join('');
   }
