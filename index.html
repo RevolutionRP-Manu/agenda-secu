@@ -312,6 +312,14 @@
     footer span { display: inline-block; font-size: 11.5px; color: #8794a6; background: rgba(6,8,12,.8); backdrop-filter: blur(6px); border: 1px solid var(--border); padding: 5px 14px; border-radius: 999px; }
     footer kbd { background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; font-family: inherit; font-size: 11px; color: var(--muted); }
 
+    /* Période (concours) */
+    .day.period { box-shadow: inset 0 2px 0 rgba(232,181,74,.75); }
+    .day.today.period { box-shadow: inset 0 0 0 2px rgba(92,200,240,.6), inset 0 4px 0 rgba(232,181,74,.75); }
+    .band.pband { opacity: 1 !important; font-size: 10.5px !important; padding: 2px 6px !important; color: #ffe3a3; background: linear-gradient(90deg, rgba(232,181,74,.28), rgba(232,181,74,.08)) !important; box-shadow: inset 0 0 0 1px rgba(232,181,74,.55); }
+    .band.pband::before { display: none; }
+    .band.pband.past { opacity: .45 !important; }
+    .evb-lab .live-tag { color: #4ade80; } .evb-lab .live-tag::before { background: #4ade80; }
+
     /* Événements avec affiche */
     .ev.has-poster { box-shadow: inset 0 0 0 1px rgba(232,181,74,.75), 0 0 12px rgba(232,181,74,.25); }
     .tg-ev.has-poster { box-shadow: 0 0 0 1px rgba(232,181,74,.75), 0 0 16px rgba(232,181,74,.25); }
@@ -908,7 +916,8 @@
       if (s0 >= start && s0 < end) out.push(toEvent(cal('events'), { summary: title, start: { dateTime: s0.toISOString() }, end: { dateTime: e0.toISOString() }, location: loc, description: 'Événement spécial Noël.\nAffiche : ' + file }));
     };
     mk(2026, 11, 12, 'Noël sous Tension', 'Vanilla Unicorn', 'noel-sous-tension.webp');
-    mk(2026, 11, 20, 'Frozen Battle', 'Alamo', 'frozen-battle.webp');
+    mk(2026, 11, 18, 'Frozen Battle', 'Alamo', 'frozen-battle.webp');
+    out.push(toEvent(cal('events'), { summary: 'Christmas Shot — Concours photo de Noël', start: { date: '2026-12-01' }, end: { date: '2026-12-25' }, description: 'Tirage au sort le 24 décembre.\nAffiche : concours-photo-noel.webp' }));
     return Promise.resolve(out);
   }
 
@@ -1006,6 +1015,22 @@
   function idxAttr(e) { return ' data-idx="' + state.events.indexOf(e) + '"'; }
   function liveStyle(e) { return cls(e) === ' live' ? ';--p:' + progress(e).toFixed(1) + '%' : ''; }
 
+  // Événements sur plusieurs jours (ex. concours du 1er au 24)
+  function isPeriod(e) { return e.allDay && (e.end - e.start) > 1.5 * 86400000; }
+  function lastDay(e) { return addDays(e.end, -1); }
+  function hasDraw(e) { return /tirage/i.test(e.title + ' ' + e.description); }
+  function periodText(e) {
+    var a = e.start, b = lastDay(e), sm = a.getMonth() === b.getMonth();
+    return 'Du ' + (a.getDate() === 1 ? '1er' : a.getDate()) + (sm ? '' : ' ' + a.toLocaleDateString('fr-FR', { month: 'long' })) +
+           ' au ' + b.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  }
+  function periodBand(e, d) {
+    var label = sameDay(d, e.start) ? '📸 Début · ' + esc(e.title)
+              : sameDay(d, lastDay(e)) ? (hasDraw(e) ? '🎅 Tirage au sort · ' : '🏁 Dernier jour · ') + esc(e.title)
+              : sameDay(d, new Date()) ? '🟢 En cours · ' + esc(e.title) : '';
+    return label ? '<div class="band pband' + (e.end <= new Date() ? ' past' : '') + '" style="--c:#e8b54a"' + idxAttr(e) + '>' + label + '</div>' : '';
+  }
+
   function bandHtml(e) {
     var c = calByKey[e.cal];
     return '<div class="band' + (e.end <= new Date() ? ' past' : '') + '" style="--c:' + c.color + '"' + idxAttr(e) + '>' + esc(e.title) + '</div>';
@@ -1039,9 +1064,11 @@
     var html = '<div class="dow">' + DOW.map(function (d) { return '<div>' + d + '</div>'; }).join('') + '</div><div class="grid">';
     for (var d = new Date(r.start); d < r.end; d = addDays(d, 1)) {
       var evs = map[dayKey(d)] || [];
-      var bands = evs.filter(function (e) { return e.allDay; }), timed = evs.filter(function (e) { return !e.allDay; });
-      var c = 'day' + (d.getMonth() !== state.cursor.getMonth() ? ' out' : '') + (sameDay(d, today) ? ' today' : '') + (d.getDay() % 6 === 0 ? ' weekend' : '');
-      html += '<div class="' + c + '"><div class="num" data-day="' + d.toISOString() + '" title="Voir le programme du jour">' + d.getDate() + '</div>';
+      var periods = evs.filter(isPeriod);
+      var bands = evs.filter(function (e) { return e.allDay && !isPeriod(e); }), timed = evs.filter(function (e) { return !e.allDay; });
+      var c = 'day' + (d.getMonth() !== state.cursor.getMonth() ? ' out' : '') + (sameDay(d, today) ? ' today' : '') + (d.getDay() % 6 === 0 ? ' weekend' : '') + (periods.length ? ' period' : '');
+      html += '<div class="' + c + '"' + (periods.length ? ' title="' + esc(periods.map(function (p) { return p.title + ' (' + periodText(p) + ')'; }).join(' · ')) + '"' : '') + '><div class="num" data-day="' + d.toISOString() + '" title="Voir le programme du jour">' + d.getDate() + '</div>';
+      periods.forEach(function (e) { html += periodBand(e, d); });
       bands.slice(0, 2).forEach(function (e) { html += bandHtml(e); });
       timed.slice(0, 3).forEach(function (e) { html += evHtml(e); });
       var more = Math.max(0, bands.length - 2) + Math.max(0, timed.length - 3);
@@ -1144,12 +1171,12 @@
     var today = startOfDay(new Date()), from = (today > m0 && today < m1) ? today : m0;
     var map = byDay(visible()), html = '<div class="list">', any = false;
     for (var d = new Date(from); d < m1; d = addDays(d, 1)) {
-      var evs = map[dayKey(d)];
-      if (!evs) continue;
+      var evs = (map[dayKey(d)] || []).filter(function (e) { return !isPeriod(e) || periodBand(e, d); });
+      if (!evs.length) continue;
       any = true;
       html += '<div class="list-day' + (sameDay(d, today) ? ' today' : '') + '"><div class="list-date"><b>' + d.getDate() + '</b><small>' +
         (sameDay(d, today) ? 'Auj.' : DOW[(d.getDay() + 6) % 7]) + '</small></div><div class="list-evs">' +
-        evs.map(function (e) { return evHtml(e, true); }).join('') + '</div></div>';
+        evs.map(function (e) { return isPeriod(e) ? periodBand(e, d) : evHtml(e, true); }).join('') + '</div></div>';
     }
     if (!any) html += '<div class="empty">Aucune mission à venir ce mois-ci 😴</div>';
     $('view').innerHTML = html + '</div>';
@@ -1165,7 +1192,7 @@
   }
   function renderStatus() {
     var now = new Date(), evs = visible();
-    var live = evs.filter(function (e) { return e.start <= now && e.end > now; })
+    var live = evs.filter(function (e) { return e.start <= now && e.end > now && !isPeriod(e); })
                   .sort(function (a, b) { return (a.allDay - b.allDay) || (a.end - b.end); });
     var next = evs.filter(function (e) { return !e.allDay && e.start > now; });
     var clock = '<span class="clock">' + fmtTime(now) + '</span>';
@@ -1234,21 +1261,30 @@
   }
   function jLabel(e) {
     var now = new Date();
+    if (isPeriod(e) && e.start <= now) {
+      var left = Math.round((startOfDay(lastDay(e)) - startOfDay(now)) / 86400000);
+      if (left <= 0) return '<small>Aujourd\'hui</small><b style="font-size:20px">' + (hasDraw(e) ? 'Tirage 🎅' : 'Dernier jour') + '</b>';
+      return '<small>' + (hasDraw(e) ? 'Tirage dans' : 'Fin dans') + '</small><b>' + left + ' j</b>';
+    }
     if (e.start <= now) return '<b class="live-tag">EN COURS</b>';
     var days = Math.round((startOfDay(e.start) - startOfDay(now)) / 86400000);
     if (days === 0) return '<b>Ce soir</b><small>' + fmtTime(e.start) + '</small>';
     if (days === 1) return '<b>Demain</b><small>' + fmtTime(e.start) + '</small>';
     return '<small>J -</small><b>' + days + '</b>';
   }
+  function whenText(e) {
+    if (isPeriod(e)) return periodText(e);
+    var d = fmtLongDate(e.start); return d.charAt(0).toUpperCase() + d.slice(1) + ' · ' + fmtTime(e.start);
+  }
   var lastBanner = '';
   function renderBanner() {
     var list = posterEvents().slice(0, isMobile() ? 1 : 3);
     var html = list.map(function (e) {
-      var c = calByKey[e.cal], d = fmtLongDate(e.start);
+      var c = calByKey[e.cal], running = e.start <= new Date();
       return '<div class="evb" style="--c:' + c.color + '"' + idxAttr(e) + '>' +
         '<img src="' + esc(e.poster) + '" alt="" loading="lazy">' +
-        '<div class="evb-txt"><div class="evb-lab">🎟️ Prochain événement</div><div class="evb-t">' + esc(e.title) + '</div>' +
-        '<div class="evb-s">' + d.charAt(0).toUpperCase() + d.slice(1) + ' · ' + fmtTime(e.start) + (e.location ? ' · ' + esc(e.location) : '') + '</div></div>' +
+        '<div class="evb-txt"><div class="evb-lab">' + (running ? '<span class="live-tag">EN COURS</span>' : '🎟️ Prochain événement') + '</div><div class="evb-t">' + esc(e.title) + '</div>' +
+        '<div class="evb-s">' + whenText(e) + (e.location ? ' · ' + esc(e.location) : '') + '</div></div>' +
         '<div class="evb-j">' + jLabel(e) + '</div></div>';
     }).join('');
     if (html === lastBanner) return;
@@ -1265,7 +1301,7 @@
     var list = posterEvents(); if (!list.length) return;
     var e = list[tvPi++ % list.length], c = calByKey[e.cal], box = $('tvPoster'), d = fmtLongDate(e.start);
     box.querySelector('img').src = e.poster;
-    box.querySelector('.tvp-info').innerHTML = '<div class="evb-lab">🎟️ Événement à venir</div><b>' + esc(e.title) + '</b><span>' + d.charAt(0).toUpperCase() + d.slice(1) + ' · ' + fmtTime(e.start) + (e.location ? ' · ' + esc(e.location) : '') + '</span><div class="evb-j">' + jLabel(e) + '</div>';
+    box.querySelector('.tvp-info').innerHTML = '<div class="evb-lab">' + (e.start <= new Date() ? '🟢 En cours' : '🎟️ Événement à venir') + '</div><b>' + esc(e.title) + '</b><span>' + whenText(e) + (e.location ? ' · ' + esc(e.location) : '') + '</span><div class="evb-j">' + jLabel(e) + '</div>';
     box.style.setProperty('--c', c.color);
     box.classList.add('show');
     setTimeout(function () { box.classList.remove('show'); }, 14000);
