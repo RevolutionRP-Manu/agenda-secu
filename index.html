@@ -358,6 +358,11 @@
     .poster-big { display: block; position: relative; border: none; padding: 0; background: none; cursor: zoom-in; border-radius: 12px; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
     .poster-big img { display: block; width: 100%; height: auto; }
     .poster-big span { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.65); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; }
+    .evlogo { width: 15px; height: 15px; border-radius: 50%; object-fit: cover; vertical-align: -3px; margin-right: 4px; box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
+    .logo-big { display: block; margin: 0 auto 14px; width: 170px; height: 170px; padding: 0; border: none; background: none; cursor: zoom-in; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 70%, transparent), 0 14px 34px rgba(0,0,0,.55), 0 0 30px color-mix(in srgb, var(--c) 35%, transparent); transition: transform .25s; }
+    .logo-big:hover { transform: scale(1.04); }
+    .logo-big img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #tip .tlogo { width: 90px; border-radius: 50%; }
     #tip .tposter { display: block; width: 150px; border-radius: 8px; margin-bottom: 8px; box-shadow: 0 6px 16px rgba(0,0,0,.5); }
     #lightbox { position: fixed; inset: 0; z-index: 80; background: rgba(2,4,8,.92); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
     #lightbox.open { display: flex; animation: fade .2s; }
@@ -892,7 +897,10 @@
     var poster = '';
     txt = txt.replace(/^\s*(affiche|poster|visuel)\s*:\s*(\S+)\s*$/gim, function (_, k, f) { poster = f.trim(); return ''; });
     if (poster && !/^https?:\/\//i.test(poster)) poster = 'affiches/' + poster.replace(/^\/?(affiches\/)?/i, '');
-    return { text: txt.replace(/\n{3,}/g, '\n\n').trim(), agents: agents, poster: poster };
+    var logo = '';
+    txt = txt.replace(/^\s*(logo)\s*:\s*(\S+)\s*$/gim, function (_, k, f) { logo = f.trim(); return ''; });
+    if (logo && !/^https?:\/\//i.test(logo)) logo = 'affiches/' + logo.replace(/^\/?(affiches\/)?/i, '');
+    return { text: txt.replace(/\n{3,}/g, '\n\n').trim(), agents: agents, poster: poster, logo: logo };
   }
   function ico(c) { return c.img ? '<img class="cico" src="' + c.img + '" alt="">' : c.icon; }
   function linkify(t) { return esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
@@ -908,7 +916,7 @@
       cal: cal.key, title: prettyTitle(tent ? raw.replace(TENT, ' ').trim() || cal.name : raw) + (tent ? ' ?' : ''), tentative: tent,
       start: allDay ? new Date(it.start.date + 'T00:00:00') : new Date(it.start.dateTime),
       end: allDay ? new Date(it.end.date + 'T00:00:00') : new Date(it.end.dateTime),
-      allDay: allDay, location: it.location || '', description: d.text, agents: d.agents, poster: d.poster
+      allDay: allDay, location: it.location || '', description: d.text, agents: d.agents, poster: d.poster, logo: d.logo
     };
   }
   function fetchCalendar(cal, start, end) {
@@ -936,6 +944,7 @@
     };
     mk(2026, 11, 12, 'Noël sous Tension', 'Vanilla Unicorn', 'noel-sous-tension.webp');
     mk(2026, 11, 18, 'Frozen Battle', 'Alamo', 'frozen-battle.webp');
+    (function () { var s0 = new Date(2026, 11, 1, 21, 0), e0 = new Date(2026, 11, 1, 23, 0); if (s0 >= start && s0 < end) out.push(toEvent(cal('events'), { summary: "Rassemblement de voitures Benny's × Hotz Doggslz", start: { dateTime: s0.toISOString() }, end: { dateTime: e0.toISOString() }, location: "Benny's", description: 'Rassemblement de voitures.\nLogo : bennys.webp' })); })();
     mk(2026, 11, 31, 'Soirée du Nouvel An', 'Vanilla Unicorn', 'noel-sous-tension.webp');
     mk(2027, 0, 9, 'Winter Rally', 'Alamo', 'frozen-battle.webp');
     out.push(toEvent(cal('events'), { summary: 'Christmas Shot — Concours photo de Noël', start: { date: '2026-12-01' }, end: { date: '2026-12-25' }, description: 'Tirage au sort le 24 décembre.\nAffiche : concours-photo-noel.webp' }));
@@ -1062,7 +1071,7 @@
     if (e.allDay && !detailed) return bandHtml(e);
     var st = ' style="--c:' + c.color + liveStyle(e) + '"';
     if (!detailed) {
-      return '<div class="ev' + cls(e) + (e.poster ? ' has-poster' : '') + '"' + st + idxAttr(e) + '><time>' + fmtTime(e.start) + '</time><span>' + (e.poster ? '🎟️ ' : '') + esc(e.title) + '</span>' +
+      return '<div class="ev' + cls(e) + (e.poster ? ' has-poster' : '') + '"' + st + idxAttr(e) + '><time>' + fmtTime(e.start) + '</time><span>' + (e.poster ? '🎟️ ' : '') + (e.logo ? '<img class="evlogo" src="' + esc(e.logo) + '" alt="">' : '') + esc(e.title) + '</span>' +
         (e.agents.length ? '<span class="ag">👥' + e.agents.length + '</span>' : '') + '</div>';
     }
     var when = e.allDay ? 'Toute la journée' : fmtTime(e.start) + ' – ' + fmtTime(e.end);
@@ -1379,7 +1388,7 @@
     var e = state.events[+el.dataset.idx]; if (!e) return;
     var c = calByKey[e.cal];
     tip.style.setProperty('--c', c.color);
-    tip.innerHTML = (e.poster ? '<img class="tposter" src="' + esc(e.poster) + '" alt="">' : '') +
+    tip.innerHTML = (e.poster ? '<img class="tposter" src="' + esc(e.poster) + '" alt="">' : e.logo ? '<img class="tposter tlogo" src="' + esc(e.logo) + '" alt="">' : '') +
       '<div class="tc">' + ico(c) + ' ' + esc(c.name) + '</div><div class="tt">' + esc(e.title) + '</div>' +
       '<div class="tl">' + dayLabel(e.start) + ' · ' + (e.allDay ? 'Toute la journée' : fmtTime(e.start) + ' – ' + fmtTime(e.end)) + '</div>' +
       (e.location ? '<div class="tl">📍 ' + esc(e.location) + '</div>' : '') +
@@ -1421,6 +1430,7 @@
     var status = e.end <= now ? 'Terminée' : e.start <= now ? (e.allDay ? 'En service aujourd\'hui' : 'En cours · fin dans ' + duration(e.end - now)) : 'Commence dans ' + duration(e.start - now);
     openSheet(head(ico(c) + ' ' + esc(c.name), esc(e.title), c.dynasty) + '<div class="sheet-body">' +
       (e.poster ? '<button class="poster-big" data-poster="' + esc(e.poster) + '" title="Voir en plein écran"><img src="' + esc(e.poster) + '" alt="Affiche"><span>⛶ Plein écran</span></button>' : '') +
+      (!e.poster && e.logo ? '<button class="logo-big" data-poster="' + esc(e.logo) + '" title="Voir en grand"><img src="' + esc(e.logo) + '" alt="Logo"></button>' : '') +
       '<div class="row"><span class="k">🕘</span><span style="text-transform:capitalize">' + when + '</span></div>' +
       '<div class="row"><span class="k">⏱️</span><span>' + status + '</span></div>' +
       (!e.allDay && e.start <= now && e.end > now ? '<div class="prog"><i style="width:' + progress(e) + '%"></i></div>' : '') +
