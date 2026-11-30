@@ -299,6 +299,28 @@
 
     /* Copier + toast */
     .copy-btn { align-self: flex-start; margin-top: 4px; }
+    /* Galerie des événements */
+    #gallery { margin: 26px 0 40px; }
+    .gal-h { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; font-family: 'Rajdhani', sans-serif; font-size: 26px; font-weight: 700; letter-spacing: 1px; color: #ffe3a3; }
+    .gal-h::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(232,181,74,.6), transparent); }
+    .gal-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    @media (max-width: 1200px) { .gal-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .gal-grid { grid-template-columns: 1fr; } }
+    .gcard { position: relative; display: flex; flex-direction: column; cursor: pointer; border-radius: 16px; overflow: hidden; background: rgba(12,15,21,.88); backdrop-filter: blur(6px);
+      box-shadow: inset 0 0 0 1px rgba(232,181,74,.35), 0 14px 34px rgba(0,0,0,.5); transition: transform .3s, box-shadow .3s; }
+    .gcard:hover { transform: translateY(-6px); box-shadow: inset 0 0 0 1px rgba(232,181,74,.8), 0 22px 44px rgba(0,0,0,.6), 0 0 34px rgba(232,181,74,.3); }
+    .gcard-img { position: relative; overflow: hidden; background: #05070b; }
+    .gcard-img img { display: block; width: 100%; height: auto; transition: transform .5s; }
+    .gcard:hover .gcard-img img { transform: scale(1.04); }
+    .gcard-img.glogo { aspect-ratio: 4 / 5; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c) 35%, #10141c), #06080c 75%); }
+    .gcard-img.glogo img { flex: 0 0 62%; width: 62%; max-width: 62%; height: auto; border-radius: 50%; box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 70%, transparent), 0 0 40px color-mix(in srgb, var(--c) 45%, transparent); }
+    .gcard-badge { position: absolute; top: 12px; right: 12px; z-index: 2; padding: 5px 11px; border-radius: 999px; font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; color: #1a1205; background: #e8b54a; box-shadow: 0 6px 16px rgba(0,0,0,.5); }
+    .gcard-badge.live { background: #16a34a; color: #fff; }
+    .gcard-txt { padding: 14px 16px 16px; }
+    .gcard-t { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; line-height: 1.15; }
+    .gcard-s { margin-top: 5px; font-size: 13px; color: #b8c2cf; line-height: 1.45; }
+    .gcard-s b { color: #e8b54a; font-weight: 700; }
+    body.tv #gallery { display: none; }
     /* Ruban CE SOIR */
     .tonight { position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; margin-bottom: 10px; padding: 10px 16px; border-radius: 14px; cursor: pointer;
       background: linear-gradient(90deg, color-mix(in srgb, var(--c) 30%, #10131a), color-mix(in srgb, var(--c) 10%, #0b0e14) 60%, #0b0e14);
@@ -661,6 +683,7 @@
   </div>
 
   <footer><span>Heure de Paris · Mise à jour automatique</span></footer>
+  <section id="gallery"></section>
 </div>
 
 <div id="tip"></div>
@@ -706,7 +729,7 @@
   var isMobile = function () { return window.matchMedia('(max-width: 900px)').matches; };
   var hasHover = window.matchMedia('(hover: hover)').matches;
   var params = new URLSearchParams(location.search);
-  var BUILD = '20261130132000';
+  var BUILD = '20261130132445';
 
   var state = {
     cursor: new Date(),
@@ -1074,6 +1097,7 @@
     renderStatus();
     renderTonight();
     renderBanner();
+    renderGallery();
     var v = $('view');
     v.style.animation = 'none'; void v.offsetWidth; v.style.animation = '';
     if (state.view === 'month') renderMonth(); else if (state.view === 'week') renderWeek(); else renderList();
@@ -1099,6 +1123,25 @@
   function evOnly() {
     return state.hidden.indexOf('events') === -1 && CALENDARS.every(function (c) { return c.key === 'events' || state.hidden.indexOf(c.key) !== -1; });
   }
+
+  // ---------- Galerie des événements ----------
+  var lastGallery = '';
+  function renderGallery() {
+    var now = new Date();
+    var list = state.events.filter(function (e) { return (e.poster || e.logo) && e.end > now && state.hidden.indexOf(e.cal) === -1; })
+      .sort(function (a, b) { return a.start - b.start; });
+    var html = list.length ? '<div class="gal-h">🎟️ Prochains événements</div><div class="gal-grid">' + list.map(function (e) {
+      var c = calByKey[e.cal], running = e.start <= now, days = Math.round((startOfDay(e.start) - startOfDay(now)) / 86400000);
+      var badge = running ? '<span class="gcard-badge live">🟢 EN COURS</span>' : '<span class="gcard-badge">' + (days === 0 ? 'Aujourd\'hui' : days === 1 ? 'Demain' : 'J-' + days) + '</span>';
+      var img = e.poster ? '<div class="gcard-img"><img src="' + esc(e.poster) + '" alt="" loading="lazy"></div>'
+        : '<div class="gcard-img glogo"><img src="' + esc(e.logo) + '" alt="" loading="lazy"></div>';
+      return '<div class="gcard" style="--c:' + c.color + '"' + idxAttr(e) + '>' + badge + img +
+        '<div class="gcard-txt"><div class="gcard-t">' + esc(e.title) + '</div><div class="gcard-s"><b>' + whenText(e) + '</b>' + (e.location ? '<br>📍 ' + esc(e.location) : '') + '</div></div></div>';
+    }).join('') + '</div>' : '';
+    if (html === lastGallery) return;
+    lastGallery = html; $('gallery').innerHTML = html;
+  }
+  setInterval(renderGallery, 60000);
 
   // ---------- Ruban CE SOIR ----------
   var lastTonight = '';
